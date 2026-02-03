@@ -1,0 +1,55 @@
+software.amazon.awssdk.core.exception.SdkClientException: Unable to load credentials from any of the providers in the chain AwsCredentialsProviderChain(credentialsProviders=[SystemPropertyCredentialsProvider(), EnvironmentVariableCredentialsProvider(), WebIdentityTokenCredentialsProvider(), ProfileCredentialsProvider(profileName=default, profileFile=ProfileFile(sections=[])), ContainerCredentialsProvider(), InstanceProfileCredentialsProvider()]) : [SystemPropertyCredentialsProvider(): Unable to load credentials from system settings. Access key must be specified either via environment variable (AWS_ACCESS_KEY_ID) or system property (aws.accessKeyId)., EnvironmentVariableCredentialsProvider(): Unable to load credentials from system settings. Access key must be specified either via environment variable (AWS_ACCESS_KEY_ID) or system property (aws.accessKeyId)., WebIdentityTokenCredentialsProvider(): Either the environment variable AWS_WEB_IDENTITY_TOKEN_FILE or the javaproperty aws.webIdentityTokenFile must be set., ProfileCredentialsProvider(profileName=default, profileFile=ProfileFile(sections=[])): Profile file contained no credentials for profile 'default': ProfileFile(sections=[]), ContainerCredentialsProvider(): Cannot fetch credentials from container - neither AWS_CONTAINER_CREDENTIALS_FULL_URI or AWS_CONTAINER_CREDENTIALS_RELATIVE_URI environment variables are set., InstanceProfileCredentialsProvider(): Failed to load credentials from IMDS.]
+	at software.amazon.awssdk.core.exception.SdkClientException$BuilderImpl.build(SdkClientException.java:111) ~[sdk-core-2.25.47.jar:na]
+	at software.amazon.awssdk.auth.credentials.AwsCredentialsProviderChain.resolveCredentials(AwsCredentialsProviderChain.java:130) ~[auth-2.25.47.jar:na]
+	at software.amazon.awssdk.auth.credentials.internal.LazyAwsCredentialsProvider.resolveCredentials(LazyAwsCredentialsProvider.java:45)
+
+
+
+
+[dispatcherServlet] in context with path [] threw exception [Request processing failed: software.amazon.awssdk.services.s3.model.S3Exception: The AWS Access Key Id you provided does not exist in our records. (Service: S3, Status Code: 403, Request ID: YATZNBKXMYYZYXNZ, Extended Request ID: 7iSodZjURyfBrbvE1gKxAVrBJsR0R5RFjwx3hGFH/VMsCZ7EKmAk5Gus1BvS0aH0ysIp65rKOpBKN+tcr05mO56RGX7Uq5al)] with root cause
+
+software.amazon.awssdk.services.s3.model.S3Exception: The AWS Access Key Id you provided does not exist in our records. (Service: S3, Status Code: 403, Request ID: YATZNBKXMYYZYXNZ, Extended Request ID: 7iSodZjURyfBrbvE1gKxAVrBJsR0R5RFjwx3hGFH/VMsCZ7EKmAk5Gus1BvS0aH0ysIp65rKOpBKN+tcr05mO56RGX7Uq5al)
+
+
+
+IAM permission is required to access any resource in AWS
+==============================================================
+8️⃣ IAM Permissions Required
+
+Attach this policy to your IAM Role / User:
+
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::my-s3-bucket-name/*"
+    }
+  ]
+}
+
+
+
+=============================
+Use this if your Spring Boot app runs on:
+
+EC2
+ECS
+EKS
+Lambda
+
+=======================
+Install AWS CLI is required in Local
+
+
+
+
+.credentialsProvider(ProfileCredentialsProvider.create("default"))
+This line of code is the "instruction manual" telling the AWS SDK exactly where to go to find your security keys.
+By writing .credentialsProvider(...), you are telling the S3Client: "Don't look at environment variables or system properties. Go straight to a specific file on my hard drive to get my identity."
+
+
